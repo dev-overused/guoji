@@ -6,8 +6,9 @@ Sandbox for AI agents: snapshot the project and roll changes back.
 
 - `/guoji` - start a sandbox: snapshot the current project state into `.guoji/`.
 - `/guoji restore` - remove the sandbox and ask: apply the changes or discard them.
-- Snapshot/rollback ignore list: `.git`, `node_modules`, `.guoji`, caches, and
-  venvs; extendable via `guoji.json`.
+- Snapshot/rollback ignore list: `.git`, `node_modules`, `.guoji`, caches,
+  venvs, and build output (`build`, `dist`, `*.egg-info`, coverage);
+  extendable via `guoji.json`.
 - Stack: Python 3.9+, standard library only. Published on PyPI as `guoji`.
 
 ## Agreed decisions

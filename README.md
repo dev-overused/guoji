@@ -97,7 +97,9 @@ Exit codes: `0` — success, `1` — error, `2` — a decision is required
 By default the snapshot skips:
 
 `.git`, `node_modules`, `.guoji`, `__pycache__`, `.venv`, `venv`,
-`.mypy_cache`, `.pytest_cache`, `.ruff_cache`, `.DS_Store`, `Thumbs.db`.
+caches (`.mypy_cache`, `.pytest_cache`, `.ruff_cache`, `.tox`, `.nox`),
+build output (`build`, `dist`, `*.egg-info`, `*.egg`, `.eggs`, `.coverage`,
+`htmlcov`, `coverage.xml`), and OS files (`.DS_Store`, `Thumbs.db`).
 
 Add your own rules in `guoji.json` at the project root:
 

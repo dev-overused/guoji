@@ -194,6 +194,27 @@ class GuojiTest(unittest.TestCase):
 
         self.assertEqual(gitignore.read_bytes(), b"node_modules\r\n.guoji/\r\n")
 
+    def test_default_ignore_skips_build_artifacts(self):
+        artifacts = (
+            "dist/pkg-0.1.0.tar.gz",
+            "build/lib/app.py",
+            "demo.egg-info/PKG-INFO",
+            ".coverage",
+            "htmlcov/index.html",
+            "coverage.xml",
+        )
+        for relative in artifacts:
+            path = self.root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("generated\n", encoding="utf-8")
+
+        self.start()
+
+        baseline = self.root / ".guoji" / "baseline"
+        for relative in artifacts:
+            self.assertFalse((baseline / relative).exists(), relative)
+        self.assertTrue((baseline / "src" / "app.txt").is_file())
+
     def test_guoji_json_extends_ignore(self):
         (self.root / "guoji.json").write_text('{"ignore": ["*.log"]}', encoding="utf-8")
         (self.root / "debug.log").write_text("log\n", encoding="utf-8")

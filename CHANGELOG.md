@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 - 2026-12-02
+
+- The snapshot now ignores common generated artifacts by default: `build/`,
+  `dist/`, `*.egg-info`, `*.egg`, `.eggs/`, `.tox/`, `.nox/`, `.coverage`,
+  `htmlcov/`, and `coverage.xml`.
+
 ## 0.1.1 - 2026-12-02
 
 - `guoji start` appends `.guoji/` to an existing `.gitignore` before snapshotting
