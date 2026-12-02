@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "guoji"
+dynamic = ["version"]
+description = "Sandbox for AI agents: snapshot a project and roll changes back"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "sukiop", url = "https://github.com/dev-overused" },
+  { name = "opencode-agent", url = "https://github.com/opencode-agent" },
+]
+keywords = ["sandbox", "ai", "agents", "snapshot", "rollback", "opencode", "claude", "codex"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/dev-overused/guoji"
+Repository = "https://github.com/dev-overused/guoji"
+Issues = "https://github.com/dev-overused/guoji/issues"
+Changelog = "https://github.com/dev-overused/guoji/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "twine>=5"]
+
+[project.scripts]
+guoji = "guoji.cli:main"
+
+[tool.setuptools]
+packages = ["guoji"]
+
+[tool.setuptools.dynamic]
+version = { attr = "guoji.__version__" }
+
+[tool.setuptools.package-data]
+guoji = ["py.typed"]
