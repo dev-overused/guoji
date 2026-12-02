@@ -12,7 +12,7 @@ from .changes import scan
 from .diffing import build_patch
 from .errors import GuojiError
 from .fsutil import force_rmtree
-from .paths import Config, Layout, load_config
+from .paths import Config, Layout, ensure_gitignore, load_config
 from .restore import discard
 from .snapshot import read_manifest, start
 from .ui import Style, color_enabled, format_changes
@@ -110,6 +110,9 @@ def _style(args: argparse.Namespace) -> Style:
 def cmd_start(args: argparse.Namespace) -> int:
     layout, config = _context(args)
     style = _style(args)
+    added = False
+    if args.force or not layout.sandbox.exists():
+        added = ensure_gitignore(layout)
     manifest = start(layout, config, force=args.force)
 
     print(style.green("Sandbox started."))
@@ -117,8 +120,11 @@ def cmd_start(args: argparse.Namespace) -> int:
     print(f"  snapshot:  {layout.sandbox}")
     print(f"  files:     {len(manifest['files'])}")
     print(f"  ignore:    {', '.join(config.ignore)}")
+    if added:
+        print(style.green("Added `.guoji/` to .gitignore."))
+    else:
+        _gitignore_hint(layout, style)
     print(style.dim("Work as usual. When done, run /guoji restore."))
-    _gitignore_hint(layout, style)
     return 0
 
 
@@ -250,7 +256,7 @@ def cmd_init(args: argparse.Namespace) -> int:
     if status == 0:
         print()
         print(style.dim("Next: /guoji starts a sandbox, /guoji restore leaves it."))
-        _gitignore_hint(layout, style)
+        _ensure_gitignore(layout, style)
     return status
 
 
@@ -360,6 +366,13 @@ def _install_agents(
         target.write_text(text, encoding="utf-8", newline="\n")
         print(style.green(f"{agent.title}: installed - {target}"))
     return status
+
+
+def _ensure_gitignore(layout: Layout, style: Style) -> None:
+    if ensure_gitignore(layout):
+        print(style.green("Added `.guoji/` to .gitignore."))
+    else:
+        _gitignore_hint(layout, style)
 
 
 def _gitignore_hint(layout: Layout, style: Style) -> None:

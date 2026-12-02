@@ -21,6 +21,8 @@ Sandbox for AI agents: snapshot the project and roll changes back.
 4. The sandbox lives inside the project: `.guoji/` (add it to `.gitignore`).
 5. `guoji init` - interactive agent picker: OpenCode, Claude Code, Codex.
    `--agent ID` / `--all` / `--global` / `--force` for non-interactive use.
+6. `guoji start` appends `.guoji/` to an existing `.gitignore` before snapshotting,
+   once and with the file's line endings preserved.
 
 ## Where the integration is installed
 

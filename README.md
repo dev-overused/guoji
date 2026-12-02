@@ -110,6 +110,11 @@ Add your own rules in `guoji.json` at the project root:
 A pattern without `/` matches any path component (`node_modules`); a pattern with
 `/` matches the whole relative path (`docs/generated`).
 
+If the project already has a `.gitignore`, `guoji start` appends `.guoji/` to it
+before taking the snapshot, so the sandbox never shows up in git. The entry is
+added once and existing line endings are preserved. If there is no `.gitignore`,
+guoji leaves it alone.
+
 ## Example
 
 ```
@@ -144,8 +149,9 @@ What should we do with the changes?
 - Symbolic links and junction directories are skipped.
 - Files larger than 2 MB are not rendered in the diff (they are still copied and
   rolled back).
-- The snapshot lives in `.guoji/` and is not protected from deletion: add `.guoji/`
-  to `.gitignore` and do not remove the directory by hand while working.
+- The snapshot lives in `.guoji/` and is not protected from deletion: `guoji start`
+  adds `.guoji/` to an existing `.gitignore`, but do not remove the directory by hand
+  while working.
 
 ## Publishing to PyPI
 

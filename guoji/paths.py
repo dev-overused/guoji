@@ -63,6 +63,39 @@ class Config:
     ignore: tuple[str, ...] = DEFAULT_IGNORE
 
 
+def ensure_gitignore(layout: Layout) -> bool:
+    """Append ``.guoji/`` to an existing ``.gitignore``.
+
+    Returns ``True`` when the file was changed. The file is only touched when it
+    already exists, and its line-ending style is preserved.
+    """
+
+    path = layout.root / ".gitignore"
+    if not path.is_file():
+        return False
+
+    try:
+        with path.open("r", encoding="utf-8", errors="replace", newline="") as handle:
+            text = handle.read()
+    except OSError:
+        return False
+
+    if any(line.strip().rstrip("/") == SANDBOX_DIRNAME for line in text.splitlines()):
+        return False
+
+    newline = "\r\n" if "\r\n" in text else "\n"
+    if text and not text.endswith(("\n", "\r")):
+        text += newline
+    text += f"{SANDBOX_DIRNAME}/{newline}"
+
+    try:
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            handle.write(text)
+    except OSError:
+        return False
+    return True
+
+
 def load_config(layout: Layout) -> Config:
     """Read optional ``guoji.json`` and merge it with the defaults."""
 

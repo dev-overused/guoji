@@ -156,6 +156,44 @@ class GuojiTest(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertIn("No changes", out)
 
+    def test_start_adds_sandbox_to_existing_gitignore(self):
+        gitignore = self.root / ".gitignore"
+        gitignore.write_text("node_modules\n", encoding="utf-8")
+
+        out = self.start()
+
+        self.assertIn("Added `.guoji/` to .gitignore.", out)
+        self.assertEqual(
+            gitignore.read_text(encoding="utf-8"), "node_modules\n.guoji/\n"
+        )
+        self.assertTrue((self.root / ".guoji" / "baseline" / ".gitignore").is_file())
+
+        code, status_out, err = run_cli(["status"])
+        self.assertEqual(code, 0, err)
+        self.assertIn("No changes", status_out)
+
+    def test_start_does_not_duplicate_gitignore_rule(self):
+        gitignore = self.root / ".gitignore"
+        gitignore.write_text(".guoji/\n", encoding="utf-8")
+
+        out = self.start()
+
+        self.assertEqual(gitignore.read_text(encoding="utf-8"), ".guoji/\n")
+        self.assertNotIn("Added", out)
+
+    def test_start_does_not_create_gitignore(self):
+        self.start()
+
+        self.assertFalse((self.root / ".gitignore").exists())
+
+    def test_start_preserves_gitignore_line_endings(self):
+        gitignore = self.root / ".gitignore"
+        gitignore.write_bytes(b"node_modules\r\n")
+
+        self.start()
+
+        self.assertEqual(gitignore.read_bytes(), b"node_modules\r\n.guoji/\r\n")
+
     def test_guoji_json_extends_ignore(self):
         (self.root / "guoji.json").write_text('{"ignore": ["*.log"]}', encoding="utf-8")
         (self.root / "debug.log").write_text("log\n", encoding="utf-8")
@@ -200,6 +238,15 @@ class GuojiTest(unittest.TestCase):
         text = target.read_text(encoding="utf-8")
         self.assertIn("argument-hint", text)
         self.assertIn("restore --apply", text)
+
+    def test_init_adds_sandbox_to_gitignore(self):
+        gitignore = self.root / ".gitignore"
+        gitignore.write_text("dist\n", encoding="utf-8")
+
+        code, out, err = run_cli(["init", "--agent", "opencode"])
+
+        self.assertEqual(code, 0, err)
+        self.assertEqual(gitignore.read_text(encoding="utf-8"), "dist\n.guoji/\n")
 
     def test_init_installs_codex_skill(self):
         code, out, err = run_cli(["init", "--agent", "codex"])
